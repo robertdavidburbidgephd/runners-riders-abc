@@ -1,0 +1,1192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sporting Life Today's ABC Guide & Racing Post Search</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --bg-primary: #0A110D; /* Deep racing forest dark */
+            --bg-secondary: #121F16;
+            --bg-tertiary: #1B2E21;
+            --accent-gold: #D4AF37; /* Gold accent */
+            --accent-gold-hover: #F3E5AB;
+            --text-primary: #F0F4F1;
+            --text-secondary: #90A095;
+            --text-gold: #E5C158;
+            --border-color: #243E2C;
+            --emerald-green: #059669;
+            --emerald-hover: #10B981;
+            --danger-red: #EF4444;
+            --selection-bg: rgba(212, 175, 55, 0.15);
+            --transition-speed: 0.3s;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            padding-bottom: 80px; /* Space for sticky bar */
+            min-height: 100vh;
+        }
+
+        h1, h2, h3, h4, h5, h6 {
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 700;
+        }
+
+        /* App Container */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Header Styles */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 0;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 30px;
+        }
+
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo-icon {
+            font-size: 2.2rem;
+            color: var(--accent-gold);
+            text-shadow: 0 0 10px rgba(212, 175, 55, 0.3);
+        }
+
+        .title-group h1 {
+            font-size: 1.8rem;
+            letter-spacing: 0.5px;
+            background: linear-gradient(135deg, #fff 0%, var(--accent-gold) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .title-group p {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            font-weight: 400;
+        }
+
+        /* Controls Section */
+        .controls-card {
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 25px;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+        }
+
+        .search-filter-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr;
+            gap: 15px;
+            align-items: center;
+        }
+
+        @media (max-width: 768px) {
+            .search-filter-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        .input-wrapper i {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-secondary);
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 12px 12px 12px 45px;
+            background-color: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-family: inherit;
+            font-size: 1rem;
+            outline: none;
+            transition: all var(--transition-speed);
+        }
+
+        .search-input:focus {
+            border-color: var(--accent-gold);
+            box-shadow: 0 0 8px rgba(212, 175, 55, 0.2);
+        }
+
+        .select-filter {
+            width: 100%;
+            padding: 12px;
+            background-color: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-family: inherit;
+            font-size: 1rem;
+            outline: none;
+            cursor: pointer;
+            transition: all var(--transition-speed);
+            appearance: none;
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%2390A095' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+            background-size: 16px;
+        }
+
+        .select-filter:focus {
+            border-color: var(--accent-gold);
+        }
+
+        /* Refresh Button with Spinner */
+        .btn-refresh {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 12px 24px;
+            background: linear-gradient(135deg, var(--emerald-green) 0%, #047857 100%);
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all var(--transition-speed);
+            box-shadow: 0 4px 12px rgba(5, 150, 105, 0.2);
+        }
+
+        .btn-refresh:hover {
+            background: linear-gradient(135deg, var(--emerald-hover) 0%, var(--emerald-green) 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(5, 150, 105, 0.3);
+        }
+
+        .btn-refresh:active {
+            transform: translateY(0);
+        }
+
+        /* ABC Alphabet Filter bar */
+        .alphabet-bar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 5px;
+            margin-bottom: 25px;
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 10px;
+        }
+
+        .letter-btn {
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 4px;
+            background-color: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .letter-btn:hover, .letter-btn.active {
+            background-color: var(--accent-gold);
+            color: var(--bg-primary);
+            border-color: var(--accent-gold);
+            transform: scale(1.1);
+        }
+
+        .letter-btn.disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+            pointer-events: none;
+        }
+
+        /* Summary Stats Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+        }
+
+        .stat-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 10px;
+            background-color: var(--bg-tertiary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: var(--accent-gold);
+        }
+
+        .stat-info h3 {
+            font-size: 1.8rem;
+            color: #fff;
+            line-height: 1.2;
+        }
+
+        .stat-info p {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        /* Table & Cards Layout */
+        .runners-section {
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.2);
+        }
+
+        .runners-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px;
+            border-bottom: 1px solid var(--border-color);
+            background-color: rgba(25, 43, 31, 0.4);
+        }
+
+        .runners-header h2 {
+            font-size: 1.3rem;
+            color: #fff;
+        }
+
+        .btn-select-all {
+            background: transparent;
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-family: inherit;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: all var(--transition-speed);
+        }
+
+        .btn-select-all:hover {
+            border-color: var(--accent-gold);
+            color: var(--accent-gold);
+        }
+
+        /* Loading Spinner */
+        .loading-state {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 80px 20px;
+            gap: 20px;
+        }
+
+        .spinner {
+            width: 60px;
+            height: 60px;
+            border: 4px solid var(--bg-tertiary);
+            border-top: 4px solid var(--accent-gold);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            box-shadow: 0 0 15px rgba(212, 175, 55, 0.1);
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 80px 20px;
+            color: var(--text-secondary);
+        }
+
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 20px;
+            color: var(--border-color);
+        }
+
+        /* Runner List & Item styling */
+        .runners-table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        th {
+            background-color: rgba(0, 0, 0, 0.15);
+            padding: 15px 20px;
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 600;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        td {
+            padding: 18px 20px;
+            border-bottom: 1px solid var(--border-color);
+            vertical-align: middle;
+        }
+
+        tr {
+            transition: background-color 0.2s;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr.selected {
+            background-color: var(--selection-bg) !important;
+        }
+
+        tr:hover {
+            background-color: rgba(255, 255, 255, 0.02);
+        }
+
+        /* Custom Checkbox */
+        .checkbox-cell {
+            width: 50px;
+            text-align: center;
+        }
+
+        .custom-chk {
+            width: 20px;
+            height: 20px;
+            accent-color: var(--accent-gold);
+            cursor: pointer;
+        }
+
+        /* Horse detail styles */
+        .horse-name-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .horse-icon-circle {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background-color: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--accent-gold);
+        }
+
+        .horse-name {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #fff;
+        }
+
+        .meeting-tag {
+            display: inline-block;
+            background-color: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+        }
+
+        .race-name-text {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            max-width: 280px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .details-col {
+            font-size: 0.9rem;
+        }
+
+        .details-label {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            display: block;
+        }
+
+        .details-value {
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+
+        /* Odds Badge */
+        .odds-badge {
+            display: inline-block;
+            padding: 6px 12px;
+            background-color: var(--bg-tertiary);
+            border: 1px solid var(--accent-gold);
+            color: var(--text-gold);
+            border-radius: 6px;
+            font-weight: 700;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 0.95rem;
+            min-width: 60px;
+            text-align: center;
+        }
+
+        /* Actions Column */
+        .actions-cell {
+            text-align: right;
+        }
+
+        .btn-search-rp {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background-color: transparent;
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            padding: 8px 14px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-family: inherit;
+            cursor: pointer;
+            transition: all var(--transition-speed);
+        }
+
+        .btn-search-rp:hover {
+            border-color: #EF4444; /* Racing Post is famous for its red branding */
+            background-color: rgba(239, 68, 68, 0.1);
+            color: #EF4444;
+        }
+
+        /* Sticky Footer Selection Bar */
+        .sticky-selection-bar {
+            position: fixed;
+            bottom: -100px;
+            left: 0;
+            right: 0;
+            background-color: #111e15;
+            border-top: 2px solid var(--accent-gold);
+            box-shadow: 0 -10px 30px rgba(0,0,0,0.5);
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+            transition: bottom 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .sticky-selection-bar.active {
+            bottom: 0;
+        }
+
+        .selection-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .selection-count {
+            background-color: var(--accent-gold);
+            color: var(--bg-primary);
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+        }
+
+        .selection-text {
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+
+        .selection-actions {
+            display: flex;
+            gap: 12px;
+        }
+
+        .btn-action-rp {
+            background: linear-gradient(135deg, #EF4444 0%, #B91C1C 100%);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+            transition: all var(--transition-speed);
+        }
+
+        .btn-action-rp:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(239, 68, 68, 0.45);
+        }
+
+        .btn-clear-selection {
+            background: transparent;
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            padding: 10px 18px;
+            border-radius: 6px;
+            font-family: inherit;
+            cursor: pointer;
+            transition: all var(--transition-speed);
+        }
+
+        .btn-clear-selection:hover {
+            border-color: var(--danger-red);
+            color: var(--danger-red);
+        }
+
+        /* Responsive Layouts */
+        @media (max-width: 900px) {
+            /* Transform table into card layout for smaller screens */
+            .hide-mobile {
+                display: none;
+            }
+            
+            thead {
+                display: none;
+            }
+
+            td {
+                display: block;
+                padding: 10px 20px;
+                border-bottom: none;
+            }
+
+            tr {
+                display: block;
+                padding: 15px 0;
+                border-bottom: 1px solid var(--border-color);
+            }
+
+            .checkbox-cell {
+                width: auto;
+                text-align: left;
+                float: left;
+                padding: 12px 0 0 20px;
+            }
+
+            .horse-name-wrapper {
+                margin-left: 50px;
+            }
+
+            .details-col {
+                margin-left: 50px;
+                display: inline-block;
+                width: calc(50% - 30px);
+                margin-bottom: 10px;
+            }
+
+            .odds-cell {
+                margin-left: 50px;
+                display: inline-block;
+                width: calc(50% - 30px);
+            }
+
+            .actions-cell {
+                margin-left: 50px;
+                text-align: left;
+                padding-top: 10px;
+            }
+
+            .sticky-selection-bar {
+                flex-direction: column;
+                gap: 15px;
+                padding: 20px;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        
+        <!-- Header -->
+        <header>
+            <div class="logo-section">
+                <i class="fa-solid fa-horse-head logo-icon"></i>
+                <div class="title-group">
+                    <h1>ABC Guide</h1>
+                    <p>Sporting Life Today's Declared Runners & Riders</p>
+                </div>
+            </div>
+            <button class="btn-refresh" id="refresh-btn">
+                <i class="fa-solid fa-arrows-rotate" id="refresh-icon"></i>
+                <span>Refresh</span>
+            </button>
+        </header>
+
+        <!-- Stats Overview -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fa-solid fa-horse"></i>
+                </div>
+                <div class="stat-info">
+                    <h3 id="stat-runners">-</h3>
+                    <p>Total Runners</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fa-solid fa-map-location-dot"></i>
+                </div>
+                <div class="stat-info">
+                    <h3 id="stat-meetings">-</h3>
+                    <p>Meetings Today</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fa-solid fa-clock"></i>
+                </div>
+                <div class="stat-info">
+                    <h3 id="stat-updated">Never</h3>
+                    <p>Last Fetched</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Controls (Search & Meeting Filters) -->
+        <div class="controls-card">
+            <div class="search-filter-grid">
+                <div class="input-wrapper">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" class="search-input" id="search-bar" placeholder="Search horse, jockey, trainer...">
+                </div>
+                
+                <select class="select-filter" id="meeting-filter">
+                    <option value="all">All Meetings</option>
+                </select>
+
+                <select class="select-filter" id="odds-filter">
+                    <option value="all">All Odds</option>
+                    <option value="odds-under-5">Odds under 5/1</option>
+                    <option value="odds-5-10">Odds 5/1 to 10/1</option>
+                    <option value="odds-over-10">Odds over 10/1</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Alphabet A-Z Bar -->
+        <div class="alphabet-bar" id="alphabet-bar">
+            <button class="letter-btn active" data-letter="ALL">ALL</button>
+            <!-- Generated dynamically -->
+        </div>
+
+        <!-- Runners Section -->
+        <div class="runners-section">
+            <div class="runners-header">
+                <h2>Declared Runners <span id="filtered-count" style="font-size: 0.9rem; color: var(--text-secondary); font-weight: normal;"></span></h2>
+                <button class="btn-select-all" id="select-all-btn">Select All Shown</button>
+            </div>
+
+            <!-- Table content -->
+            <div id="runners-content">
+                <!-- Loading State -->
+                <div class="loading-state">
+                    <div class="spinner"></div>
+                    <p>Fetching today's runners and riders from Sporting Life...</p>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Sticky Selection Actions Bar -->
+    <div class="sticky-selection-bar" id="sticky-selection-bar">
+        <div class="selection-info">
+            <div class="selection-count" id="selected-count-badge">0</div>
+            <div class="selection-text"><span id="selected-count-text">0 horses</span> selected</div>
+        </div>
+        <div class="selection-actions">
+            <button class="btn-clear-selection" id="clear-selection-btn">Clear</button>
+            <button class="btn-action-rp" id="search-selected-rp-btn">
+                <i class="fa-solid fa-magnifying-glass"></i> Search Racing Post
+            </button>
+        </div>
+    </div>
+
+    <!-- JavaScript code -->
+    <script>
+        // State variables
+        let allRunners = [];
+        let meetingsList = [];
+        let selectedHorses = new Set();
+        let currentLetterFilter = 'ALL';
+
+        // Elements
+        const refreshBtn = document.getElementById('refresh-btn');
+        const refreshIcon = document.getElementById('refresh-icon');
+        const statRunners = document.getElementById('stat-runners');
+        const statMeetings = document.getElementById('stat-meetings');
+        const statUpdated = document.getElementById('stat-updated');
+        const searchBar = document.getElementById('search-bar');
+        const meetingFilter = document.getElementById('meeting-filter');
+        const oddsFilter = document.getElementById('odds-filter');
+        const alphabetBar = document.getElementById('alphabet-bar');
+        const runnersContent = document.getElementById('runners-content');
+        const filteredCount = document.getElementById('filtered-count');
+        const selectAllBtn = document.getElementById('select-all-btn');
+        const stickyBar = document.getElementById('sticky-selection-bar');
+        const selectedCountBadge = document.getElementById('selected-count-badge');
+        const selectedCountText = document.getElementById('selected-count-text');
+        const clearSelectionBtn = document.getElementById('clear-selection-btn');
+        const searchSelectedRpBtn = document.getElementById('search-selected-rp-btn');
+
+        // Fetch Runners and Riders Data
+        async function fetchRunners(forceRefresh = false) {
+            setLoading(true);
+            try {
+                const response = await fetch(`/api/runners?refresh=${forceRefresh}`);
+                if (!response.ok) {
+                    throw new Error('API request failed');
+                }
+                const data = await response.json();
+                allRunners = data.runners || [];
+                meetingsList = data.meetings || [];
+                
+                // Update stats
+                statRunners.textContent = data.total_runners || 0;
+                statMeetings.textContent = data.total_meetings || 0;
+                
+                const fetchDate = new Date(data.timestamp * 1000);
+                statUpdated.textContent = fetchDate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+                
+                // Populate filters & alphabet
+                populateMeetingFilter();
+                generateAlphabetBar();
+                
+                // Render list
+                renderRunners();
+                
+            } catch (error) {
+                console.error(error);
+                runnersContent.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fa-solid fa-circle-exclamation" style="color: var(--danger-red);"></i>
+                        <p>Error loading data. Please make sure Flask is running and sportinglife.com is reachable.</p>
+                        <button class="btn-refresh" style="margin: 20px auto 0;" onclick="fetchRunners(true)">Retry</button>
+                    </div>
+                `;
+            } finally {
+                setLoading(false);
+            }
+        }
+
+        // Set Loading State
+        function setLoading(isLoading) {
+            if (isLoading) {
+                refreshIcon.classList.add('fa-spin');
+                refreshBtn.disabled = true;
+            } else {
+                refreshIcon.classList.remove('fa-spin');
+                refreshBtn.disabled = false;
+            }
+        }
+
+        // Populate meeting filter options
+        function populateMeetingFilter() {
+            // Keep the default option
+            meetingFilter.innerHTML = '<option value="all">All Meetings</option>';
+            meetingsList.forEach(meeting => {
+                const option = document.createElement('option');
+                option.value = meeting;
+                option.textContent = meeting;
+                meetingFilter.appendChild(option);
+            });
+        }
+
+        // Generate A-Z list
+        function generateAlphabetBar() {
+            alphabetBar.innerHTML = '<button class="letter-btn active" data-letter="ALL">ALL</button>';
+            
+            // Check which letters exist in the runner names
+            const existingLetters = new Set();
+            allRunners.forEach(r => {
+                if (r.horse && r.horse.length > 0) {
+                    existingLetters.add(r.horse[0].toUpperCase());
+                }
+            });
+
+            for (let i = 65; i <= 90; i++) {
+                const letter = String.fromCharCode(i);
+                const btn = document.createElement('button');
+                btn.className = 'letter-btn';
+                btn.textContent = letter;
+                btn.setAttribute('data-letter', letter);
+                
+                if (!existingLetters.has(letter)) {
+                    btn.classList.add('disabled');
+                }
+                
+                if (letter === currentLetterFilter) {
+                    btn.classList.add('active');
+                    // Find active letter button
+                    const allBtns = alphabetBar.querySelectorAll('.letter-btn');
+                    allBtns.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                }
+                
+                alphabetBar.appendChild(btn);
+            }
+
+            // Click listener for alphabet
+            alphabetBar.querySelectorAll('.letter-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    if (btn.classList.contains('disabled')) return;
+                    alphabetBar.querySelectorAll('.letter-btn').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    currentLetterFilter = btn.getAttribute('data-letter');
+                    renderRunners();
+                });
+            });
+        }
+
+        // Odds helper to convert fraction to decimal
+        function parseOddsFraction(oddsStr) {
+            if (!oddsStr || oddsStr === 'SP') return 999.0; // Starting price acts as high odds
+            const parts = oddsStr.split('/');
+            if (parts.length === 2) {
+                return (parseFloat(parts[0]) / parseFloat(parts[1])) + 1.0;
+            }
+            return parseFloat(oddsStr);
+        }
+
+        // Render filtered runners
+        function renderRunners() {
+            const query = searchBar.value.toLowerCase().trim();
+            const meeting = meetingFilter.value;
+            const oddsVal = oddsFilter.value;
+
+            // Filter data
+            const filtered = allRunners.filter(runner => {
+                // Name / jockey / trainer search
+                const matchesSearch = runner.horse.toLowerCase().includes(query) ||
+                                      runner.jockey.toLowerCase().includes(query) ||
+                                      runner.trainer.toLowerCase().includes(query);
+                                      
+                // Meeting filter
+                const matchesMeeting = meeting === 'all' || runner.course === meeting;
+                
+                // Alphabet filter
+                const matchesLetter = currentLetterFilter === 'ALL' || 
+                                      runner.horse.toUpperCase().startsWith(currentLetterFilter);
+                                      
+                // Odds filter
+                let matchesOdds = true;
+                const decOdds = parseOddsFraction(runner.odds);
+                if (oddsVal === 'odds-under-5') {
+                    matchesOdds = decOdds < 6.0; // 5/1 is 6.0 decimal
+                } else if (oddsVal === 'odds-5-10') {
+                    matchesOdds = decOdds >= 6.0 && decOdds <= 11.0; // 10/1 is 11.0 decimal
+                } else if (oddsVal === 'odds-over-10') {
+                    matchesOdds = decOdds > 11.0;
+                }
+
+                return matchesSearch && matchesMeeting && matchesLetter && matchesOdds;
+            });
+
+            // Update filtered count badge
+            filteredCount.textContent = `(${filtered.length} shown)`;
+
+            if (filtered.length === 0) {
+                runnersContent.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fa-solid fa-horse"></i>
+                        <p>No runners match your filter criteria.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            // Create table structure
+            let html = `
+                <div class="runners-table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th class="checkbox-cell">Select</th>
+                                <th>Horse Name</th>
+                                <th>Meeting / Time</th>
+                                <th>Jockey</th>
+                                <th>Trainer</th>
+                                <th>Odds</th>
+                                <th class="actions-cell">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+            `;
+
+            filtered.forEach(runner => {
+                const isSelected = selectedHorses.has(runner.horse);
+                html += `
+                    <tr class="${isSelected ? 'selected' : ''}" data-horse="${runner.horse}">
+                        <td class="checkbox-cell">
+                            <input type="checkbox" class="custom-chk row-checkbox" data-horse="${runner.horse}" ${isSelected ? 'checked' : ''}>
+                        </td>
+                        <td>
+                            <div class="horse-name-wrapper">
+                                <div class="horse-icon-circle">
+                                    <i class="fa-solid fa-horse"></i>
+                                </div>
+                                <div>
+                                    <span class="horse-name">${runner.horse}</span>
+                                    <div class="race-name-text hide-mobile" title="${runner.race_name}">${runner.race_name}</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="meeting-tag">${runner.course} ${runner.time}</span>
+                        </td>
+                        <td>
+                            <span class="details-label">Jockey</span>
+                            <span class="details-value">${runner.jockey}</span>
+                        </td>
+                        <td>
+                            <span class="details-label">Trainer</span>
+                            <span class="details-value">${runner.trainer}</span>
+                        </td>
+                        <td>
+                            <span class="odds-badge">${runner.odds}</span>
+                        </td>
+                        <td class="actions-cell">
+                            <button class="btn-search-rp" onclick="searchRacingPostSingle('${runner.horse}')">
+                                <i class="fa-solid fa-magnifying-glass"></i> <span class="hide-mobile">Search RP</span>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            });
+
+            html += `
+                        </tbody>
+                    </table>
+                </div>
+            `;
+
+            runnersContent.innerHTML = html;
+
+            // Setup Event Listeners inside the newly rendered table
+            setupTableListeners();
+        }
+
+        // Setup Event Listeners for rows and checkboxes
+        function setupTableListeners() {
+            const table = runnersContent.querySelector('table');
+            if (!table) return;
+
+            // Row click selecting
+            table.querySelectorAll('tbody tr').forEach(row => {
+                row.addEventListener('click', (e) => {
+                    // Prevent row click if clicking direct action button or checking checkbox explicitly
+                    if (e.target.closest('.btn-search-rp') || e.target.closest('.row-checkbox')) {
+                        return;
+                    }
+                    
+                    const horseName = row.getAttribute('data-horse');
+                    const checkbox = row.querySelector('.row-checkbox');
+                    
+                    toggleHorseSelection(horseName, checkbox, row);
+                });
+            });
+
+            // Checkbox change selecting
+            table.querySelectorAll('.row-checkbox').forEach(chk => {
+                chk.addEventListener('change', (e) => {
+                    const horseName = chk.getAttribute('data-horse');
+                    const row = chk.closest('tr');
+                    
+                    if (chk.checked) {
+                        selectedHorses.add(horseName);
+                        row.classList.add('selected');
+                    } else {
+                        selectedHorses.delete(horseName);
+                        row.classList.remove('selected');
+                    }
+                    updateStickyBar();
+                });
+            });
+        }
+
+        // Toggle Single Horse Selection
+        function toggleHorseSelection(horseName, checkbox, row) {
+            if (selectedHorses.has(horseName)) {
+                selectedHorses.delete(horseName);
+                checkbox.checked = false;
+                row.classList.remove('selected');
+            } else {
+                selectedHorses.add(horseName);
+                checkbox.checked = true;
+                row.classList.add('selected');
+            }
+            updateStickyBar();
+        }
+
+        // Update Sticky Footer selection bar visibility and details
+        function updateStickyBar() {
+            const count = selectedHorses.size;
+            if (count > 0) {
+                selectedCountBadge.textContent = count;
+                selectedCountText.textContent = count === 1 ? '1 horse' : `${count} horses`;
+                stickyBar.classList.add('active');
+            } else {
+                stickyBar.classList.remove('active');
+            }
+        }
+
+        // Search Racing Post for a single horse
+        function searchRacingPostSingle(horseName) {
+            // Racing Post doesn't have a direct search query parameter, 
+            // but site-restricted google search takes users directly to their profile with high accuracy!
+            const query = `site:racingpost.com/profile/horse ${horseName}`;
+            const searchUrl = `https://www.google.com/search?q=${encodeURIComponent(query)}`;
+            window.open(searchUrl, '_blank');
+        }
+
+        // Bulk Search Racing Post for selected horses
+        function searchRacingPostSelected() {
+            if (selectedHorses.size === 0) return;
+            
+            // Open tabs for the selected horses (max 5 to prevent browser popup block warnings)
+            const list = Array.from(selectedHorses);
+            const toSearch = list.slice(0, 5);
+            
+            toSearch.forEach(horse => {
+                searchRacingPostSingle(horse);
+            });
+
+            if (list.length > 5) {
+                alert(`Opened search tabs for the first 5 horses. (${list.length - 5} remaining)`);
+            }
+        }
+
+        // Event Listeners for Filters
+        searchBar.addEventListener('input', renderRunners);
+        meetingFilter.addEventListener('change', renderRunners);
+        oddsFilter.addEventListener('change', renderRunners);
+
+        refreshBtn.addEventListener('click', () => {
+            fetchRunners(true);
+        });
+
+        clearSelectionBtn.addEventListener('click', () => {
+            selectedHorses.clear();
+            // Uncheck all rendered checkboxes
+            document.querySelectorAll('.row-checkbox').forEach(chk => {
+                chk.checked = false;
+                const row = chk.closest('tr');
+                if (row) row.classList.remove('selected');
+            });
+            updateStickyBar();
+        });
+
+        searchSelectedRpBtn.addEventListener('click', searchRacingPostSelected);
+
+        // Select All Visible Shown
+        selectAllBtn.addEventListener('click', () => {
+            const checkboxes = runnersContent.querySelectorAll('.row-checkbox');
+            if (checkboxes.length === 0) return;
+
+            // Check if all visible are already selected
+            const allVisibleSelected = Array.from(checkboxes).every(chk => chk.checked);
+
+            checkboxes.forEach(chk => {
+                const horse = chk.getAttribute('data-horse');
+                const row = chk.closest('tr');
+                
+                if (allVisibleSelected) {
+                    // Deselect
+                    selectedHorses.delete(horse);
+                    chk.checked = false;
+                    if (row) row.classList.remove('selected');
+                } else {
+                    // Select
+                    selectedHorses.add(horse);
+                    chk.checked = true;
+                    if (row) row.classList.add('selected');
+                }
+            });
+
+            selectAllBtn.textContent = allVisibleSelected ? 'Select All Shown' : 'Deselect All Shown';
+            updateStickyBar();
+        });
+
+        // Initialize App
+        window.addEventListener('DOMContentLoaded', () => {
+            fetchRunners(false);
+        });
+    </script>
+</body>
+</html>
