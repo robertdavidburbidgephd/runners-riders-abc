@@ -424,6 +424,20 @@
             border-bottom: 1px solid var(--border-color);
         }
 
+        .sortable-header {
+            cursor: pointer;
+            user-select: none;
+            transition: color var(--transition-speed);
+        }
+
+        .sortable-header:hover {
+            color: #fff;
+        }
+
+        .sortable-header i {
+            transition: transform 0.2s;
+        }
+
         td {
             padding: 18px 20px;
             border-bottom: 1px solid var(--border-color);
@@ -833,6 +847,8 @@
         let meetingsList = [];
         let selectedHorses = new Set();
         let currentLetterFilter = 'ALL';
+        let currentSortCol = 'horse';
+        let currentSortDir = 'asc';
 
         // Elements
         const refreshBtn = document.getElementById('refresh-btn');
@@ -979,6 +995,16 @@
             const meeting = meetingFilter.value;
             const oddsVal = oddsFilter.value;
 
+            // Helper to render sort caret indicators
+            const getSortIcon = (colName) => {
+                if (currentSortCol !== colName) {
+                    return '<i class="fa-solid fa-sort" style="margin-left: 6px; opacity: 0.25; font-size: 0.75rem;"></i>';
+                }
+                return currentSortDir === 'asc' 
+                    ? '<i class="fa-solid fa-sort-up" style="margin-left: 6px; color: var(--accent-gold); font-size: 0.75rem;"></i>' 
+                    : '<i class="fa-solid fa-sort-down" style="margin-left: 6px; color: var(--accent-gold); font-size: 0.75rem;"></i>';
+            };
+
             // Filter data
             const filtered = allRunners.filter(runner => {
                 // Name / jockey / trainer search
@@ -1007,6 +1033,40 @@
                 return matchesSearch && matchesMeeting && matchesLetter && matchesOdds;
             });
 
+            // Sort filtered data based on column and direction
+            filtered.sort((a, b) => {
+                let valA, valB;
+                
+                switch (currentSortCol) {
+                    case 'horse':
+                        valA = a.horse.toLowerCase();
+                        valB = b.horse.toLowerCase();
+                        break;
+                    case 'meeting':
+                        valA = `${a.course.toLowerCase()} ${a.time}`;
+                        valB = `${b.course.toLowerCase()} ${b.time}`;
+                        break;
+                    case 'jockey':
+                        valA = a.jockey.toLowerCase();
+                        valB = b.jockey.toLowerCase();
+                        break;
+                    case 'trainer':
+                        valA = a.trainer.toLowerCase();
+                        valB = b.trainer.toLowerCase();
+                        break;
+                    case 'odds':
+                        valA = parseOddsFraction(a.odds);
+                        valB = parseOddsFraction(b.odds);
+                        break;
+                    default:
+                        return 0;
+                }
+
+                if (valA < valB) return currentSortDir === 'asc' ? -1 : 1;
+                if (valA > valB) return currentSortDir === 'asc' ? 1 : -1;
+                return 0;
+            });
+
             // Update global filtered runners list
             filteredRunners = filtered;
 
@@ -1030,11 +1090,11 @@
                         <thead>
                             <tr>
                                 <th class="checkbox-cell">Select</th>
-                                <th>Horse Name</th>
-                                <th>Meeting / Time</th>
-                                <th>Jockey</th>
-                                <th>Trainer</th>
-                                <th>Odds</th>
+                                <th class="sortable-header" data-sort="horse">Horse Name ${getSortIcon('horse')}</th>
+                                <th class="sortable-header" data-sort="meeting">Meeting / Time ${getSortIcon('meeting')}</th>
+                                <th class="sortable-header" data-sort="jockey">Jockey ${getSortIcon('jockey')}</th>
+                                <th class="sortable-header" data-sort="trainer">Trainer ${getSortIcon('trainer')}</th>
+                                <th class="sortable-header" data-sort="odds">Odds ${getSortIcon('odds')}</th>
                                 <th class="actions-cell">Action</th>
                             </tr>
                         </thead>
@@ -1139,6 +1199,22 @@
                         row.classList.remove('selected');
                     }
                     updateStickyBar();
+                });
+            });
+
+            // Sortable headers click handling
+            table.querySelectorAll('.sortable-header').forEach(header => {
+                header.addEventListener('click', () => {
+                    const col = header.getAttribute('data-sort');
+                    if (!col) return;
+
+                    if (currentSortCol === col) {
+                        currentSortDir = currentSortDir === 'asc' ? 'desc' : 'asc';
+                    } else {
+                        currentSortCol = col;
+                        currentSortDir = 'asc';
+                    }
+                    renderRunners();
                 });
             });
         }
