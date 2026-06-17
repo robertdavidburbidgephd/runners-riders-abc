@@ -321,6 +321,48 @@
             color: var(--accent-gold);
         }
 
+        .btn-export-csv {
+            background: transparent;
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-family: inherit;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: all var(--transition-speed);
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-export-csv:hover {
+            border-color: var(--emerald-green);
+            color: var(--emerald-hover);
+        }
+
+        .btn-copy-card {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background-color: transparent;
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            padding: 8px 14px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-family: inherit;
+            cursor: pointer;
+            transition: all var(--transition-speed);
+            margin-right: 8px;
+        }
+
+        .btn-copy-card:hover {
+            border-color: var(--accent-gold);
+            background-color: rgba(212, 175, 55, 0.1);
+            color: var(--text-gold);
+        }
+
         /* Loading Spinner */
         .loading-state {
             display: flex;
@@ -749,7 +791,12 @@
         <div class="runners-section">
             <div class="runners-header">
                 <h2>Declared Runners <span id="filtered-count" style="font-size: 0.9rem; color: var(--text-secondary); font-weight: normal;"></span></h2>
-                <button class="btn-select-all" id="select-all-btn">Select All Shown</button>
+                <div style="display: flex; gap: 8px;">
+                    <button class="btn-export-csv" id="export-csv-btn" title="Export current view to CSV">
+                        <i class="fa-solid fa-file-csv"></i> <span>Export CSV</span>
+                    </button>
+                    <button class="btn-select-all" id="select-all-btn">Select All Shown</button>
+                </div>
             </div>
 
             <!-- Table content -->
@@ -782,6 +829,7 @@
     <script>
         // State variables
         let allRunners = [];
+        let filteredRunners = [];
         let meetingsList = [];
         let selectedHorses = new Set();
         let currentLetterFilter = 'ALL';
@@ -799,6 +847,7 @@
         const runnersContent = document.getElementById('runners-content');
         const filteredCount = document.getElementById('filtered-count');
         const selectAllBtn = document.getElementById('select-all-btn');
+        const exportCsvBtn = document.getElementById('export-csv-btn');
         const stickyBar = document.getElementById('sticky-selection-bar');
         const selectedCountBadge = document.getElementById('selected-count-badge');
         const selectedCountText = document.getElementById('selected-count-text');
@@ -958,6 +1007,9 @@
                 return matchesSearch && matchesMeeting && matchesLetter && matchesOdds;
             });
 
+            // Update global filtered runners list
+            filteredRunners = filtered;
+
             // Update filtered count badge
             filteredCount.textContent = `(${filtered.length} shown)`;
 
@@ -1022,6 +1074,17 @@
                             <span class="odds-badge">${runner.odds}</span>
                         </td>
                         <td class="actions-cell">
+                            <button class="btn-copy-card" 
+                                    data-horse="${runner.horse}" 
+                                    data-course="${runner.course}" 
+                                    data-time="${runner.time}" 
+                                    data-jockey="${runner.jockey}" 
+                                    data-trainer="${runner.trainer}" 
+                                    data-odds="${runner.odds}" 
+                                    onclick="copyRunnerToClipboard(this)" 
+                                    title="Copy to Clipboard">
+                                <i class="fa-regular fa-copy"></i> <span class="hide-mobile">Copy</span>
+                            </button>
                             <button class="btn-search-rp" onclick="searchRacingPostSingle('${runner.horse}')">
                                 <i class="fa-solid fa-magnifying-glass"></i> <span class="hide-mobile">Search RP</span>
                             </button>
@@ -1132,6 +1195,96 @@
             }
         }
 
+        // Copy single runner details to clipboard
+        async function copyRunnerToClipboard(btn) {
+            const horse = btn.getAttribute('data-horse');
+            const course = btn.getAttribute('data-course');
+            const time = btn.getAttribute('data-time');
+            const jockey = btn.getAttribute('data-jockey');
+            const trainer = btn.getAttribute('data-trainer');
+            const odds = btn.getAttribute('data-odds');
+
+            const text = `${horse} - ${time} ${course} (Jockey: ${jockey}, Trainer: ${trainer}, Odds: ${odds})`;
+
+            try {
+                await navigator.clipboard.writeText(text);
+                
+                // Visual feedback
+                const icon = btn.querySelector('i');
+                const label = btn.querySelector('span');
+                
+                btn.style.borderColor = 'var(--emerald-green)';
+                btn.style.color = 'var(--emerald-hover)';
+                if (icon) {
+                    icon.className = 'fa-solid fa-check';
+                }
+                if (label) {
+                    label.textContent = 'Copied!';
+                }
+                
+                setTimeout(() => {
+                    btn.style.borderColor = '';
+                    btn.style.color = '';
+                    if (icon) {
+                        icon.className = 'fa-regular fa-copy';
+                    }
+                    if (label) {
+                        label.textContent = 'Copy';
+                    }
+                }, 1500);
+            } catch (err) {
+                console.error('Failed to copy text: ', err);
+                alert('Failed to copy to clipboard.');
+            }
+        }
+
+        // Export current view of runners to CSV file
+        function exportToCsv() {
+            if (filteredRunners.length === 0) {
+                alert('No runners to export.');
+                return;
+            }
+
+            const headers = ['Horse Name', 'Meeting', 'Time', 'Race Name', 'Jockey', 'Trainer', 'Odds'];
+            const rows = filteredRunners.map(r => [
+                r.horse,
+                r.course,
+                r.time,
+                r.race_name,
+                r.jockey,
+                r.trainer,
+                r.odds
+            ]);
+
+            // Helper to escape values for CSV
+            const escapeCsvValue = (val) => {
+                if (val === null || val === undefined) return '';
+                let stringVal = String(val);
+                if (stringVal.includes(',') || stringVal.includes('"') || stringVal.includes('\n') || stringVal.includes('\r')) {
+                    return `"${stringVal.replace(/"/g, '""')}"`;
+                }
+                return stringVal;
+            };
+
+            const csvContent = [
+                headers.map(escapeCsvValue).join(','),
+                ...rows.map(row => row.map(escapeCsvValue).join(','))
+            ].join('\n');
+
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.setAttribute('href', url);
+            
+            // Format file name with today's date
+            const today = new Date().toISOString().slice(0, 10);
+            link.setAttribute('download', `runners_riders_${today}.csv`);
+            link.style.visibility = 'hidden';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
         // Event Listeners for Filters
         searchBar.addEventListener('input', renderRunners);
         meetingFilter.addEventListener('change', renderRunners);
@@ -1182,6 +1335,8 @@
             selectAllBtn.textContent = allVisibleSelected ? 'Select All Shown' : 'Deselect All Shown';
             updateStickyBar();
         });
+
+        exportCsvBtn.addEventListener('click', exportToCsv);
 
         // Initialize App
         window.addEventListener('DOMContentLoaded', () => {
